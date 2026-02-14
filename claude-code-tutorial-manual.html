@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code 命令完整教程 v2.1.2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-card: #1c2128;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-primary: #f78166;
+            --accent-secondary: #7ee787;
+            --accent-tertiary: #79c0ff;
+            --accent-warning: #d29922;
+            --accent-danger: #f85149;
+            --accent-purple: #a371f7;
+            --border-color: #30363d;
+            --shadow: 0 8px 24px rgba(0,0,0,0.4);
+            --gradient-1: linear-gradient(135deg, #f78166 0%, #d29922 100%);
+            --gradient-2: linear-gradient(135deg, #7ee787 0%, #79c0ff 100%);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f8fa;
+            --bg-tertiary: #eaeef2;
+            --bg-card: #ffffff;
+            --text-primary: #1f2328;
+            --text-secondary: #57606a;
+            --text-muted: #8b949e;
+            --accent-primary: #cf4e2a;
+            --accent-secondary: #1a7f37;
+            --accent-tertiary: #0969da;
+            --accent-warning: #9a6700;
+            --accent-danger: #cf222e;
+            --accent-purple: #8250df;
+            --border-color: #d0d7de;
+            --shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            width: 260px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(247, 129, 102, 0.2);
+            width: 320px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            overflow-x: auto;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .nav-link {
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-icon {
+            font-size: 1.75rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-left: auto;
+        }
+
+        /* TOP 10 Cards */
+        .top10-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .top10-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .top10-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow);
+        }
+
+        .top10-header {
+            padding: 1rem 1.25rem;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .top10-rank {
+            background: var(--gradient-1);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .top10-command {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .top10-brief {
+            margin-left: auto;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .top10-body {
+            padding: 1.25rem;
+        }
+
+        .top10-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .top10-usage {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-tertiary);
+        }
+
+        /* Quick Start */
+        .quickstart-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .step {
+            display: flex;
+            gap: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .step:hover {
+            border-color: var(--accent-secondary);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #000;
+            flex-shrink: 0;
+            font-size: 1.1rem;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content h4 {
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .step-code {
+            background: var(--bg-tertiary);
+            padding: 0.625rem 1rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            display: inline-block;
+            color: var(--accent-tertiary);
+        }
+
+        /* Command Tutorial Card */
+        .cmd-tutorial {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .cmd-tutorial.expanded {
+            border-color: var(--accent-primary);
+        }
+
+        .cmd-header {
+            padding: 1rem 1.5rem;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: background 0.2s;
+        }
+
+        .cmd-header:hover {
+            background: var(--bg-secondary);
+        }
+
+        .cmd-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .cmd-oneliner {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .cmd-importance {
+            color: var(--accent-warning);
+            font-size: 0.9rem;
+        }
+
+        .cmd-toggle {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            transition: transform 0.3s;
+        }
+
+        .cmd-tutorial.expanded .cmd-toggle {
+            transform: rotate(180deg);
+        }
+
+        .cmd-body {
+            display: none;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .cmd-tutorial.expanded .cmd-body {
+            display: block;
+        }
+
+        .cmd-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .cmd-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .cmd-section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cmd-section-content {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .cmd-section-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .cmd-section-content li {
+            padding: 0.375rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .cmd-section-content li::before {
+            content: '•';
+            position: absolute;
+            left: 0.5rem;
+            color: var(--accent-primary);
+        }
+
+        .code-block {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-tertiary);
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+
+        .code-block .comment {
+            color: var(--text-muted);
+        }
+
+        .code-block .output {
+            color: var(--accent-secondary);
+        }
+
+        .example-block {
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--accent-purple);
+            padding: 1rem 1.25rem;
+            border-radius: 0 8px 8px 0;
+            margin: 0.75rem 0;
+        }
+
+        .example-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-purple);
+        }
+
+        .warning-box {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--accent-danger);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 0.75rem 0;
+        }
+
+        .warning-box-title {
+            font-weight: 600;
+            color: var(--accent-danger);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tip-box {
+            background: rgba(126, 231, 135, 0.1);
+            border: 1px solid var(--accent-secondary);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 0.75rem 0;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: var(--accent-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Shortcuts Grid */
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .shortcut-keys {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .key {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.375rem 0.625rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 2px 0 var(--border-color);
+        }
+
+        .shortcut-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* CLI Args */
+        .cli-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .cli-item.danger {
+            border-color: var(--accent-danger);
+        }
+
+        .cli-header {
+            padding: 1rem 1.25rem;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cli-command {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .cli-body {
+            padding: 1.25rem;
+        }
+
+        .cli-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .cli-example {
+            background: var(--bg-tertiary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-tertiary);
+        }
+
+        .danger-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--accent-danger);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.75rem;
+        }
+
+        /* Category Filter */
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--accent-secondary);
+            color: #000;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Search Results */
+        .search-results {
+            margin-bottom: 2rem;
+        }
+
+        .search-results-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-results-count {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .highlight {
+            background: rgba(247, 129, 102, 0.3);
+            padding: 0 0.125rem;
+            border-radius: 2px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .search-input:focus {
+                width: 100%;
+            }
+
+            .header-controls {
+                justify-content: space-between;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .top10-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .step {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .cmd-header {
+                flex-wrap: wrap;
+            }
+
+            .cmd-oneliner {
+                width: 100%;
+                order: 3;
+                margin-top: 0.5rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+
+            .header, .nav, .theme-toggle, .search-container, .toast, .filter-btn, .cmd-toggle {
+                display: none !important;
+            }
+
+            .main {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .cmd-tutorial {
+                page-break-inside: avoid;
+                border: 1px solid #ccc !important;
+            }
+
+            .cmd-body {
+                display: block !important;
+            }
+
+            .cmd-header {
+                cursor: default;
+            }
+
+            .code-block, .cli-example {
+                background: #f5f5f5 !important;
+                border: 1px solid #ddd !important;
+            }
+
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 2rem;
+                padding-bottom: 1rem;
+                border-bottom: 2px solid #000;
+            }
+        }
+
+        .print-header {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="print-header">
+        <h1>📘 Claude Code 命令完整教程</h1>
+        <p>版本 v2.1.2 | 生成日期：2026年2月6日</p>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📘</div>
+                <div class="logo-text">
+                    <h1>Claude Code 命令完整教程</h1>
+                    <span>v2.1.2 | 包含详细使用说明和示例</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索命令..." autocomplete="off">
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">深色</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <a href="#top10" class="nav-link active">⭐ TOP 10</a>
+            <a href="#quickstart" class="nav-link">🚀 快速入门</a>
+            <a href="#all-commands" class="nav-link">📖 完整教程</a>
+            <a href="#shortcuts" class="nav-link">⌨️ 快捷键</a>
+            <a href="#cli-args" class="nav-link">💻 命令行参数</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Search Results -->
+        <div id="searchResults" class="section hidden">
+            <div class="search-results-header">
+                <span class="section-icon">🔍</span>
+                <h2 class="section-title">搜索结果</h2>
+                <span class="search-results-count" id="searchCount"></span>
+            </div>
+            <div id="searchResultsContent"></div>
+        </div>
+
+        <!-- TOP 10 -->
+        <section id="top10" class="section">
+            <div class="section-header">
+                <span class="section-icon">⭐</span>
+                <h2 class="section-title">小白必会 TOP 10 命令</h2>
+                <span class="section-desc">掌握这 10 个命令，解决 90% 的日常需求</span>
+            </div>
+            <div class="top10-grid">
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#1</span>
+                        <span class="top10-command">/help</span>
+                        <span class="top10-brief">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>忘记命令就用它！</strong>显示所有可用命令的帮助信息。就像手机的"设置"按钮，不知道怎么操作时第一个想到的就是它。
+                        </div>
+                        <div class="top10-usage">/help</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#2</span>
+                        <span class="top10-command">/init</span>
+                        <span class="top10-brief">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>新项目第一步！</strong>初始化项目配置，创建 CLAUDE.md 文件。让 Claude 了解您的项目结构、代码规范和技术栈。
+                        </div>
+                        <div class="top10-usage">/init</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#3</span>
+                        <span class="top10-command">/plan</span>
+                        <span class="top10-brief">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>复杂任务先规划！</strong>进入计划模式，Claude 只分析不执行。适合重构、多文件修改等复杂任务，先看方案再动手。
+                        </div>
+                        <div class="top10-usage">Shift+Tab 两次 或 /plan</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#4</span>
+                        <span class="top10-command">/permissions</span>
+                        <span class="top10-brief">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>控制 Claude 能做什么！</strong>管理工具权限规则，设置哪些操作需要确认、哪些可以自动执行、哪些被禁止。
+                        </div>
+                        <div class="top10-usage">/permissions</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#5</span>
+                        <span class="top10-command">/rewind</span>
+                        <span class="top10-brief">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>做错了就撤销！</strong>恢复代码和/或对话到之前的状态。Claude 改坏了代码？用这个命令回到修改前。
+                        </div>
+                        <div class="top10-usage">/rewind</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#6</span>
+                        <span class="top10-command">/resume</span>
+                        <span class="top10-brief">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>继续上次的工作！</strong>恢复之前的对话。关掉终端后想继续？用这个命令找回之前的对话上下文。
+                        </div>
+                        <div class="top10-usage">/resume 或 claude --resume</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#7</span>
+                        <span class="top10-command">/memory</span>
+                        <span class="top10-brief">⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>让 Claude 记住您的偏好！</strong>编辑 CLAUDE.md 记忆文件，存储您的编码习惯、技术栈、代码规范等信息。
+                        </div>
+                        <div class="top10-usage">/memory</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#8</span>
+                        <span class="top10-command">/status</span>
+                        <span class="top10-brief">⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>查看当前状态！</strong>显示 Claude Code 的版本、模型、账号、API 连接状态和工具状态等信息。
+                        </div>
+                        <div class="top10-usage">/status</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#9</span>
+                        <span class="top10-command">/usage</span>
+                        <span class="top10-brief">⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>查看剩余额度！</strong>显示套餐用量限制，了解本月还能用多少、什么时候重置。避免额度用完措手不及。
+                        </div>
+                        <div class="top10-usage">/usage</div>
+                    </div>
+                </div>
+
+                <div class="top10-card">
+                    <div class="top10-header">
+                        <span class="top10-rank">#10</span>
+                        <span class="top10-command">/doctor</span>
+                        <span class="top10-brief">⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="top10-body">
+                        <div class="top10-desc">
+                            <strong>排查问题！</strong>诊断和验证 Claude Code 的安装和配置。遇到问题时第一个使用的排查命令。
+                        </div>
+                        <div class="top10-usage">/doctor</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section id="quickstart" class="section">
+            <div class="section-header">
+                <span class="section-icon">🚀</span>
+                <h2 class="section-title">快速入门指南</h2>
+                <span class="section-desc">5 分钟上手 Claude Code</span>
+            </div>
+            <div class="quickstart-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>进入项目目录</h4>
+                        <p>打开命令行（CMD、PowerShell 或终端），使用 cd 命令进入您的项目文件夹</p>
+                        <code class="step-code">cd D:\MES_Project</code>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>启动 Claude Code</h4>
+                        <p>在命令行中输入 claude 启动程序，等待连接成功</p>
+                        <code class="step-code">claude</code>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>初始化项目</h4>
+                        <p>让 Claude 扫描并了解您的项目结构，生成 CLAUDE.md 配置文件</p>
+                        <code class="step-code">/init</code>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>设置终端快捷键（可选）</h4>
+                        <p>安装 Shift+Enter 换行功能，方便输入多行内容</p>
+                        <code class="step-code">/terminal-setup</code>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h4>确认状态正常</h4>
+                        <p>检查 Claude Code 是否正常工作，确认版本、账号和连接状态</p>
+                        <code class="step-code">/status</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-box" style="margin-top: 1.5rem;">
+                <div class="tip-box-title">💡 日常使用技巧</div>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="padding: 0.25rem 0;">• 复杂任务 → 先用 <code>/plan</code> 或按 Shift+Tab 两次进入计划模式</li>
+                    <li style="padding: 0.25rem 0;">• Claude 做错了 → 用 <code>/rewind</code> 撤销</li>
+                    <li style="padding: 0.25rem 0;">• 继续昨天的工作 → 用 <code>/resume</code> 恢复对话</li>
+                    <li style="padding: 0.25rem 0;">• 查看剩余额度 → 用 <code>/usage</code></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- All Commands Tutorial -->
+        <section id="all-commands" class="section">
+            <div class="section-header">
+                <span class="section-icon">📖</span>
+                <h2 class="section-title">完整命令教程</h2>
+                <span class="section-desc">点击展开查看详细使用说明</span>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="category-filter">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="项目初始化">🚀 项目初始化</button>
+                <button class="filter-btn" data-category="会话管理">💬 会话管理</button>
+                <button class="filter-btn" data-category="代码操作">💻 代码操作</button>
+                <button class="filter-btn" data-category="配置设置">⚙️ 配置设置</button>
+                <button class="filter-btn" data-category="状态查看">📊 状态查看</button>
+                <button class="filter-btn" data-category="账号相关">👤 账号相关</button>
+                <button class="filter-btn" data-category="个性化">🎨 个性化</button>
+                <button class="filter-btn" data-category="集成扩展">🔌 集成扩展</button>
+                <button class="filter-btn" data-category="帮助与其他">ℹ️ 帮助与其他</button>
+            </div>
+
+            <div id="commandsList">
+                <!-- /add-dir -->
+                <div class="cmd-tutorial" data-category="项目初始化" data-cmd="/add-dir">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/add-dir</span>
+                        <span class="cmd-oneliner">添加新的工作目录，让 Claude 同时访问多个文件夹</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>默认情况下，Claude 只能看到您启动时所在的文件夹。如果您的项目分散在多个目录，或者需要参考其他项目的代码，就需要用这个命令"告诉" Claude 去哪里找文件。</p>
+                                <p>就像给 Claude 一张"通行证"，让它可以进入更多的房间。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>项目代码分散在多个文件夹</li>
+                                    <li>需要参考其他项目的代码</li>
+                                    <li>前端和后端在不同目录</li>
+                                    <li>需要访问共享的组件库</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/add-dir &lt;目录路径&gt;</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 示例</div>
+                            <div class="example-block">
+                                <div class="example-title">示例 1：添加另一个项目目录</div>
+                                <div class="code-block">/add-dir D:\OtherProject</div>
+                            </div>
+                            <div class="example-block">
+                                <div class="example-title">示例 2：添加共享组件库</div>
+                                <div class="code-block">/add-dir D:\SharedComponents</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /agents -->
+                <div class="cmd-tutorial" data-category="集成扩展" data-cmd="/agents">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/agents</span>
+                        <span class="cmd-oneliner">管理代理配置，创建针对特定任务的"专业分身"</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>Agent（代理）是 Claude 的"专业分身"。您可以创建不同的 Agent 来处理特定类型的任务，每个 Agent 都有自己专门的配置和指令。</p>
+                                <p>比如：一个专门写测试的 Agent、一个专门做代码审查的 Agent。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>需要创建特定任务的专家模式</li>
+                                    <li>想要不同场景使用不同配置</li>
+                                    <li>团队协作需要统一的任务处理方式</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/agents</div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小白提示</div>
+                            <p>这是进阶功能，新手可以先跳过，等熟悉基本操作后再学习。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /clear -->
+                <div class="cmd-tutorial" data-category="会话管理" data-cmd="/clear">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/clear</span>
+                        <span class="cmd-oneliner">清除对话历史，释放上下文空间</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>清除当前会话的所有对话历史，让 Claude "忘记"之前聊过的内容。</p>
+                                <p>Claude 的"记忆"是有限的（上下文窗口），聊久了会"记不住"前面的内容。清除后可以从头开始。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>开始一个全新的、不相关的任务</li>
+                                    <li>对话太长，Claude 开始"糊涂"</li>
+                                    <li>想要清理敏感信息</li>
+                                    <li>需要释放上下文空间</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/clear</div>
+                        </div>
+                        <div class="warning-box">
+                            <div class="warning-box-title">⚠️ 注意</div>
+                            <p>清除后无法恢复！如果需要保留对话记录，请先用 <code>/export</code> 导出。</p>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 与 /compact 的区别</div>
+                            <p><code>/clear</code> 完全清除所有内容；<code>/compact</code> 会保留一个摘要。如果想保留上下文但释放空间，用 <code>/compact</code>。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /compact -->
+                <div class="cmd-tutorial" data-category="会话管理" data-cmd="/compact">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/compact</span>
+                        <span class="cmd-oneliner">压缩对话历史，保留摘要释放空间</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>将长对话"压缩"成一个摘要，释放上下文空间的同时保留关键信息。</p>
+                                <p>就像把一本厚书变成"内容概要"，虽然细节少了，但主要内容还在。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>对话很长，但还需要继续相关任务</li>
+                                    <li>上下文快满了，但不想完全重新开始</li>
+                                    <li>想保留关键决策和结论</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/compact<br><span class="comment"># 或者带自定义摘要指令</span><br>/compact [摘要指令]</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 示例</div>
+                            <div class="example-block">
+                                <div class="example-title">示例 1：默认压缩</div>
+                                <div class="code-block">/compact</div>
+                            </div>
+                            <div class="example-block">
+                                <div class="example-title">示例 2：自定义压缩重点</div>
+                                <div class="code-block">/compact 重点保留数据库设计决策和 API 接口定义</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /config -->
+                <div class="cmd-tutorial" data-category="配置设置" data-cmd="/config">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/config</span>
+                        <span class="cmd-oneliner">打开配置面板，修改 Claude Code 设置</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>打开 Claude Code 的配置面板，可以修改各种设置选项。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/config</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /context -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/context">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/context</span>
+                        <span class="cmd-oneliner">可视化显示当前上下文使用情况</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>以彩色网格的形式显示当前上下文（对话历史）的使用情况。帮您了解"记忆"还剩多少空间。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>想知道对话还能继续多久</li>
+                                    <li>Claude 响应变慢或不准确时</li>
+                                    <li>决定是否需要 /compact 或 /clear</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/context</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /doctor -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/doctor">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/doctor</span>
+                        <span class="cmd-oneliner">诊断工具，检查安装和配置是否正常</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>Claude Code 的"体检医生"！检查安装是否正确、配置是否有问题、网络连接是否正常等。</p>
+                                <p>遇到问题时，第一个应该想到的命令就是它。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>Claude Code 无法启动</li>
+                                    <li>连接不上服务器</li>
+                                    <li>某些功能不工作</li>
+                                    <li>升级后出现问题</li>
+                                    <li>首次安装后验证</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/doctor</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 输出示例</div>
+                            <div class="code-block"><span class="output">✓ Node.js version: 18.17.0</span><br><span class="output">✓ Claude Code version: 2.1.2</span><br><span class="output">✓ Authentication: Valid</span><br><span class="output">✓ API connection: OK</span><br><span class="output">✓ Git: Available</span><br><span class="comment">✗ MCP servers: 1 error (详见下方)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /exit -->
+                <div class="cmd-tutorial" data-category="会话管理" data-cmd="/exit">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/exit</span>
+                        <span class="cmd-oneliner">退出 Claude Code</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>优雅地退出 Claude Code 程序。相当于点"关闭"按钮。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/exit<br><span class="comment"># 或者直接按 Ctrl+C 两次</span></div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小提示</div>
+                            <p>退出后可以用 <code>/resume</code> 或 <code>claude --resume</code> 恢复对话。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /export -->
+                <div class="cmd-tutorial" data-category="会话管理" data-cmd="/export">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/export</span>
+                        <span class="cmd-oneliner">导出对话记录到文件或剪贴板</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>把当前的对话内容导出保存。可以复制到剪贴板，也可以保存为 Markdown 文件。</p>
+                                <p>适合保存重要的对话记录、技术方案、代码解释等。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>保存重要的技术讨论</li>
+                                    <li>记录 Claude 给的解决方案</li>
+                                    <li>分享对话给同事</li>
+                                    <li>清除对话前备份</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/export clipboard   <span class="comment"># 复制到剪贴板</span><br>/export &lt;文件路径&gt;  <span class="comment"># 保存到文件</span></div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 示例</div>
+                            <div class="example-block">
+                                <div class="example-title">示例 1：复制到剪贴板</div>
+                                <div class="code-block">/export clipboard</div>
+                            </div>
+                            <div class="example-block">
+                                <div class="example-title">示例 2：保存到文件</div>
+                                <div class="code-block">/export D:\对话记录\MES重构讨论.md</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /extra-usage -->
+                <div class="cmd-tutorial" data-category="账号相关" data-cmd="/extra-usage">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/extra-usage</span>
+                        <span class="cmd-oneliner">配置额外用量，额度用完后继续使用</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>当月度免费额度用完时，可以配置额外付费用量继续使用。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/extra-usage</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /feedback -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/feedback">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/feedback</span>
+                        <span class="cmd-oneliner">提交反馈或报告 Bug</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>向 Anthropic 团队提交反馈、建议新功能或报告 Bug。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>发现了 Bug 想报告</li>
+                                    <li>有好的功能建议</li>
+                                    <li>遇到问题想求助</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/feedback</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /help -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/help">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/help</span>
+                        <span class="cmd-oneliner">显示帮助信息和所有可用命令</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>Claude Code 的"说明书"！显示所有可用的命令和简要说明。</p>
+                                <p><strong>忘记命令了？用 /help 就对了！</strong></p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/help</div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小技巧</div>
+                            <p>您也可以直接输入 <code>/</code> 然后等待，会显示命令列表供选择。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /hooks -->
+                <div class="cmd-tutorial" data-category="配置设置" data-cmd="/hooks">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/hooks</span>
+                        <span class="cmd-oneliner">管理自动化钩子，在特定事件时自动执行命令</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>Hooks（钩子）让您可以在 Claude 执行某些操作时自动触发自定义命令。</p>
+                                <p>比如：每次 Claude 写完文件后自动运行代码格式化工具。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 可用的钩子事件</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li><strong>PreToolUse</strong> - 工具执行前</li>
+                                    <li><strong>PostToolUse</strong> - 工具执行后</li>
+                                    <li><strong>UserPromptSubmit</strong> - 用户提交消息时</li>
+                                    <li><strong>Stop</strong> - Claude 停止时</li>
+                                    <li><strong>SessionStart</strong> - 会话开始时</li>
+                                    <li><strong>SessionEnd</strong> - 会话结束时</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/hooks</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 配置示例</div>
+                            <div class="example-block">
+                                <div class="example-title">文件写入后自动格式化</div>
+                                <div class="code-block">{<br>  "hooks": {<br>    "PostToolUse": [{<br>      "matcher": "Write",<br>      "hooks": [{<br>        "type": "command",<br>        "command": "dotnet format"<br>      }]<br>    }]<br>  }<br>}</div>
+                            </div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小白提示</div>
+                            <p>这是进阶功能，建议熟悉基本操作后再学习。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /ide -->
+                <div class="cmd-tutorial" data-category="集成扩展" data-cmd="/ide">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/ide</span>
+                        <span class="cmd-oneliner">管理 IDE 集成，连接 VS Code 等编辑器</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>管理 Claude Code 与 IDE（如 VS Code、JetBrains 系列）的集成。</p>
+                                <p>集成后可以直接在 IDE 中使用 Claude 的功能。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/ide</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /init -->
+                <div class="cmd-tutorial" data-category="项目初始化" data-cmd="/init">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/init</span>
+                        <span class="cmd-oneliner">初始化项目配置，创建 CLAUDE.md 文件</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>在项目中创建 CLAUDE.md 配置文件，让 Claude "认识"您的项目。</p>
+                                <p>这个文件告诉 Claude：项目结构、使用的技术栈、代码规范、重要的上下文信息等。</p>
+                                <p><strong>新项目的第一步！</strong></p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>第一次在某个项目中使用 Claude Code</li>
+                                    <li>项目结构发生重大变化后</li>
+                                    <li>想要更新项目配置信息</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/init</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 生成的 CLAUDE.md 示例</div>
+                            <div class="code-block"><span class="comment"># 项目概述</span><br>这是一个 MES 制造执行系统项目...<br><br><span class="comment"># 技术栈</span><br>- C# / .NET Framework 4.8<br>- SQL Server 2014<br>- SCCommonClass.dll 框架<br><br><span class="comment"># 代码规范</span><br>- 使用存储过程进行数据库操作<br>- 调用方式：SCExecutionCommon.FillDataTable(sql)</div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小提示</div>
+                            <p>初始化后，您可以手动编辑 CLAUDE.md 文件，添加更多项目特定的信息。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /install-github-app -->
+                <div class="cmd-tutorial" data-category="集成扩展" data-cmd="/install-github-app">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/install-github-app</span>
+                        <span class="cmd-oneliner">安装 GitHub Actions 集成</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>为 GitHub 仓库设置 Claude GitHub Actions，让 Claude 可以自动处理 PR、Issues 等。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/install-github-app</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /install-slack-app -->
+                <div class="cmd-tutorial" data-category="集成扩展" data-cmd="/install-slack-app">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/install-slack-app</span>
+                        <span class="cmd-oneliner">安装 Slack 应用集成</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>将 Claude Code 与 Slack 集成，可以在 Slack 中与 Claude 交互。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/install-slack-app</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /login -->
+                <div class="cmd-tutorial" data-category="账号相关" data-cmd="/login">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/login</span>
+                        <span class="cmd-oneliner">登录 Anthropic 账号</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>登录您的 Anthropic 账号，验证身份以使用 Claude Code。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>首次使用 Claude Code</li>
+                                    <li>切换到另一个账号</li>
+                                    <li>登录状态过期后</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/login</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /logout -->
+                <div class="cmd-tutorial" data-category="账号相关" data-cmd="/logout">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/logout</span>
+                        <span class="cmd-oneliner">退出当前账号登录</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>退出当前登录的 Anthropic 账号。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/logout</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /mcp -->
+                <div class="cmd-tutorial" data-category="配置设置" data-cmd="/mcp">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/mcp</span>
+                        <span class="cmd-oneliner">管理 MCP 服务器，连接外部工具和服务</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>MCP (Model Context Protocol) 让 Claude 可以连接外部工具和服务。</p>
+                                <p>比如连接数据库、GitHub、Slack、JIRA 等，让 Claude 获得更多能力。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 可连接的服务示例</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>文件系统 - 访问更多目录</li>
+                                    <li>数据库 - SQL Server、PostgreSQL 等</li>
+                                    <li>GitHub - 管理仓库和 PR</li>
+                                    <li>Slack - 发送消息和通知</li>
+                                    <li>JIRA - 管理任务和工单</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/mcp</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 配置示例 (.mcp.json)</div>
+                            <div class="code-block">{<br>  "mcpServers": {<br>    "sqlserver": {<br>      "command": "npx",<br>      "args": ["-y", "mcp-server-mssql"],<br>      "env": {<br>        "MSSQL_HOST": "localhost",<br>        "MSSQL_DATABASE": "MES_DB"<br>      }<br>    }<br>  }<br>}</div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小白提示</div>
+                            <p>这是进阶功能，建议熟悉基本操作后再学习。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /memory -->
+                <div class="cmd-tutorial" data-category="配置设置" data-cmd="/memory">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/memory</span>
+                        <span class="cmd-oneliner">编辑 Claude 记忆文件，存储您的偏好设置</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>编辑 CLAUDE.md 记忆文件，让 Claude 永久记住您的偏好设置。</p>
+                                <p>比如您的编码习惯、技术栈、代码规范等。每次对话 Claude 都会读取这些信息。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 记忆文件位置</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li><code>~/.claude/CLAUDE.md</code> - 全局记忆（所有项目共享）</li>
+                                    <li><code>.claude/CLAUDE.md</code> - 项目记忆（仅当前项目）</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/memory</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 记忆文件示例</div>
+                            <div class="code-block"><span class="comment"># 用户信息</span><br>- C# 高级开发工程师<br>- 技术栈：SQL Server 2014, SCCommonClass.dll<br><br><span class="comment"># 编码偏好</span><br>- 存储过程调用：SCExecutionCommon.FillDataTable(sql)<br>- SQL 代码不要注释<br>- .cs 文件只输出修改的方法，.Designer.cs 输出完整代码</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /mobile -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/mobile">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/mobile</span>
+                        <span class="cmd-oneliner">显示手机 App 下载二维码</span>
+                        <span class="cmd-importance">⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>显示 Claude 手机 App 的下载二维码，扫码即可下载。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/mobile</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /model -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/model">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/model</span>
+                        <span class="cmd-oneliner">切换 AI 模型</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>切换使用的 Claude 模型。不同模型有不同特点：</p>
+                                <ul>
+                                    <li><strong>Opus</strong> - 最强大，适合复杂任务</li>
+                                    <li><strong>Sonnet</strong> - 平衡型，日常使用推荐</li>
+                                    <li><strong>Haiku</strong> - 最快速，适合简单任务</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/model</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /output-style -->
+                <div class="cmd-tutorial" data-category="个性化" data-cmd="/output-style">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/output-style</span>
+                        <span class="cmd-oneliner">设置 Claude 的输出风格</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>调整 Claude 回复的详细程度和风格。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 可用风格</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li><strong>concise</strong> - 简洁，只给关键信息</li>
+                                    <li><strong>detailed</strong> - 详细，包含更多解释</li>
+                                    <li><strong>technical</strong> - 技术向，适合开发者</li>
+                                    <li><strong>educational</strong> - 教学向，包含原理解释</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/output-style<br><span class="comment"># 或直接指定</span><br>/output-style concise</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /passes -->
+                <div class="cmd-tutorial" data-category="账号相关" data-cmd="/passes">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/passes</span>
+                        <span class="cmd-oneliner">分享免费体验给朋友</span>
+                        <span class="cmd-importance">⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>生成免费体验邀请码，分享给朋友让他们免费试用一周 Claude Code。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/passes</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /permissions -->
+                <div class="cmd-tutorial" data-category="配置设置" data-cmd="/permissions">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/permissions</span>
+                        <span class="cmd-oneliner">管理工具权限规则，控制 Claude 能做什么</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>管理 Claude 使用各种工具的权限。您可以设置：</p>
+                                <ul>
+                                    <li>哪些操作需要您确认</li>
+                                    <li>哪些操作可以自动执行</li>
+                                    <li>哪些操作被完全禁止</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 权限模式（Shift+Tab 切换）</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li><strong>default</strong> - 每次操作都确认（最安全）</li>
+                                    <li><strong>acceptEdits</strong> - 自动接受文件编辑</li>
+                                    <li><strong>plan</strong> - 只读模式，只分析不执行</li>
+                                    <li><strong>bypassPermissions</strong> - 跳过所有确认（危险）</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/permissions</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 配置示例 (settings.json)</div>
+                            <div class="code-block">{<br>  "permissions": {<br>    "allow": [<br>      "Bash(dotnet build)",<br>      "Bash(dotnet test)"<br>    ],<br>    "deny": [<br>      "Bash(rm -rf:*)",<br>      "Read(./.env)"<br>    ]<br>  }<br>}</div>
+                        </div>
+                        <div class="warning-box">
+                            <div class="warning-box-title">⚠️ 安全提示</div>
+                            <p>谨慎使用 bypassPermissions 模式！建议只在安全的测试环境中使用。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /plan -->
+                <div class="cmd-tutorial" data-category="代码操作" data-cmd="/plan">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/plan</span>
+                        <span class="cmd-oneliner">启用计划模式，只分析不执行</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>进入计划模式，Claude 只分析代码、制定方案，但不会实际修改任何文件。</p>
+                                <p>就像请 Claude 先"画个蓝图"，您审核通过后再开始"施工"。</p>
+                                <p><strong>复杂任务必用！</strong></p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>复杂的代码重构</li>
+                                    <li>涉及多个文件的修改</li>
+                                    <li>生产环境代码的修改</li>
+                                    <li>不确定 Claude 会怎么做时</li>
+                                    <li>想先看方案再决定</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block"><span class="comment"># 方法 1：按两次 Shift+Tab</span><br>Shift+Tab → Shift+Tab<br><br><span class="comment"># 方法 2：使用命令</span><br>/plan<br><br><span class="comment"># 方法 3：命令行参数</span><br>claude -p "分析这个项目的架构"</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 计划模式下的工作流程</div>
+                            <div class="example-block">
+                                <div class="example-title">推荐流程</div>
+                                <ol style="padding-left: 1.5rem;">
+                                    <li>按 Shift+Tab 两次进入计划模式</li>
+                                    <li>描述您的需求</li>
+                                    <li>Claude 分析代码，输出详细计划</li>
+                                    <li>您审查计划，提出修改意见</li>
+                                    <li>满意后按 Shift+Tab 一次退出计划模式</li>
+                                    <li>Claude 开始执行修改</li>
+                                </ol>
+                            </div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小技巧</div>
+                            <p>计划模式下 Claude 只能使用只读工具（Read、Glob、Grep、LS），不能编辑或执行命令。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /plugin -->
+                <div class="cmd-tutorial" data-category="集成扩展" data-cmd="/plugin">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/plugin</span>
+                        <span class="cmd-oneliner">管理 Claude Code 插件</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>管理 Claude Code 的插件，扩展更多功能。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/plugin</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /pr-comments -->
+                <div class="cmd-tutorial" data-category="代码操作" data-cmd="/pr-comments">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/pr-comments</span>
+                        <span class="cmd-oneliner">获取 GitHub PR 评论</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>获取当前分支关联的 GitHub Pull Request 的评论，方便查看团队反馈。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/pr-comments</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /privacy-settings -->
+                <div class="cmd-tutorial" data-category="配置设置" data-cmd="/privacy-settings">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/privacy-settings</span>
+                        <span class="cmd-oneliner">查看和更新隐私设置</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>管理您的隐私设置，控制数据如何被使用。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/privacy-settings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /release-notes -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/release-notes">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/release-notes</span>
+                        <span class="cmd-oneliner">查看 Claude Code 更新日志</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>查看 Claude Code 的版本更新历史，了解新功能和修复。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/release-notes</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /remote-env -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/remote-env">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/remote-env</span>
+                        <span class="cmd-oneliner">配置远程开发环境</span>
+                        <span class="cmd-importance">⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>配置 teleport 远程会话的默认环境。进阶功能，用于远程开发场景。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/remote-env</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /rename -->
+                <div class="cmd-tutorial" data-category="会话管理" data-cmd="/rename">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/rename</span>
+                        <span class="cmd-oneliner">重命名当前对话</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>给当前对话起一个有意义的名字，方便以后用 /resume 找到它。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/rename &lt;新名称&gt;</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 示例</div>
+                            <div class="code-block">/rename MES库存模块重构</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /resume -->
+                <div class="cmd-tutorial" data-category="会话管理" data-cmd="/resume">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/resume</span>
+                        <span class="cmd-oneliner">恢复之前的对话，继续上次的工作</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>恢复之前的对话，让 Claude "记起"你们之前聊了什么。</p>
+                                <p>关掉终端、下班回家后，都可以用这个命令继续之前的工作。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>关闭终端后想继续</li>
+                                    <li>第二天继续昨天的工作</li>
+                                    <li>切换到之前的某个对话</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/resume<br><span class="comment"># 或启动时直接恢复</span><br>claude --resume</div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 小提示</div>
+                            <p>会显示最近的对话列表供您选择。可以用 /rename 给对话起名，方便以后找到。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /review -->
+                <div class="cmd-tutorial" data-category="代码操作" data-cmd="/review">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/review</span>
+                        <span class="cmd-oneliner">让 Claude 审查代码或 Pull Request</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>让 Claude 审查代码，找出问题、提出改进建议。可以审查单个文件、整个 PR 或指定范围的代码。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>提交代码前自我检查</li>
+                                    <li>帮忙审查同事的 PR</li>
+                                    <li>学习代码最佳实践</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/review</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /rewind -->
+                <div class="cmd-tutorial" data-category="代码操作" data-cmd="/rewind">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/rewind</span>
+                        <span class="cmd-oneliner">撤销修改，恢复到之前的状态</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>Claude Code 的"后悔药"！撤销 Claude 做的修改，恢复代码和/或对话到之前的状态。</p>
+                                <p><strong>Claude 做错了？用 /rewind 就对了！</strong></p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>Claude 的修改出了问题</li>
+                                    <li>代码改坏了想回退</li>
+                                    <li>想回到某个对话节点重新开始</li>
+                                    <li>误操作了想撤销</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/rewind</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 工作原理</div>
+                            <div class="cmd-section-content">
+                                <p>会显示对话历史的检查点列表，您可以选择回退到哪个点。可以只回退对话、只回退代码，或两者都回退。</p>
+                            </div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-box-title">💡 配合 Git 更安全</div>
+                            <p>建议在使用 Claude 修改代码前先 git commit，这样可以用 git 来回退。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /security-review -->
+                <div class="cmd-tutorial" data-category="代码操作" data-cmd="/security-review">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/security-review</span>
+                        <span class="cmd-oneliner">安全审查当前分支的改动</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>让 Claude 从安全角度审查代码，检查潜在的安全漏洞。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 检查内容</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>SQL 注入风险</li>
+                                    <li>XSS 跨站脚本攻击</li>
+                                    <li>敏感信息泄露</li>
+                                    <li>认证/授权问题</li>
+                                    <li>其他安全最佳实践</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/security-review</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /skills -->
+                <div class="cmd-tutorial" data-category="集成扩展" data-cmd="/skills">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/skills</span>
+                        <span class="cmd-oneliner">查看可用的技能列表</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>列出您添加的自定义技能（Skills）。技能是预设的指令模板，可以快速执行特定任务。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/skills</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /stats -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/stats">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/stats</span>
+                        <span class="cmd-oneliner">显示使用统计信息</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>显示您的 Claude Code 使用统计，包括对话数、消息数、token 使用量等。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/stats</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /status -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/status">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/status</span>
+                        <span class="cmd-oneliner">显示 Claude Code 状态信息</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>显示 Claude Code 的当前状态，包括版本、模型、账号、API 连接状态等。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/status</div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">💡 输出示例</div>
+                            <div class="code-block">Claude Code v2.1.2<br>Model: claude-sonnet-4-20250514<br>Account: your@email.com<br>API: Connected ✓<br>Working Directory: D:\MES_Project</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /statusline -->
+                <div class="cmd-tutorial" data-category="个性化" data-cmd="/statusline">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/statusline</span>
+                        <span class="cmd-oneliner">配置状态栏 UI 显示</span>
+                        <span class="cmd-importance">⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>配置 Claude Code 底部状态栏的显示内容和样式。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/statusline</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /stickers -->
+                <div class="cmd-tutorial" data-category="帮助与其他" data-cmd="/stickers">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/stickers</span>
+                        <span class="cmd-oneliner">订购 Claude Code 贴纸</span>
+                        <span class="cmd-importance">⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>订购官方 Claude Code 贴纸，可以贴在笔记本电脑上炫耀~ 🎉</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/stickers</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /tasks -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/tasks">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/tasks</span>
+                        <span class="cmd-oneliner">管理后台运行的任务</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>查看和管理后台运行的任务，如长时间运行的构建、测试等。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/tasks</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /terminal-setup -->
+                <div class="cmd-tutorial" data-category="个性化" data-cmd="/terminal-setup">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/terminal-setup</span>
+                        <span class="cmd-oneliner">安装 Shift+Enter 换行快捷键</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>为您的终端安装快捷键支持，让 Shift+Enter 可以换行而不发送消息。</p>
+                                <p>这样您可以方便地输入多行内容。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>首次使用 Claude Code 时设置</li>
+                                    <li>更换终端后重新设置</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/terminal-setup</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /theme -->
+                <div class="cmd-tutorial" data-category="个性化" data-cmd="/theme">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/theme</span>
+                        <span class="cmd-oneliner">更换界面主题配色</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>切换 Claude Code 的界面主题，可以选择不同的配色方案。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/theme</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /todos -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/todos">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/todos</span>
+                        <span class="cmd-oneliner">列出当前的待办事项</span>
+                        <span class="cmd-importance">⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>显示 Claude 在当前对话中识别出的待办事项列表。帮您跟踪任务进度。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/todos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /upgrade -->
+                <div class="cmd-tutorial" data-category="账号相关" data-cmd="/upgrade">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/upgrade</span>
+                        <span class="cmd-oneliner">升级到 Max 套餐</span>
+                        <span class="cmd-importance">⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>升级您的订阅套餐到 Max，获得更高的用量限制和更多 Opus 模型访问。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/upgrade</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /usage -->
+                <div class="cmd-tutorial" data-category="状态查看" data-cmd="/usage">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/usage</span>
+                        <span class="cmd-oneliner">显示套餐用量限制</span>
+                        <span class="cmd-importance">⭐⭐⭐⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>显示您的使用额度情况：用了多少、还剩多少、什么时候重置。</p>
+                                <p>就像查看手机流量一样。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">🎯 什么时候需要用？</div>
+                            <div class="cmd-section-content">
+                                <ul>
+                                    <li>想知道还剩多少额度</li>
+                                    <li>收到用量警告时</li>
+                                    <li>计划使用量</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/usage</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /vim -->
+                <div class="cmd-tutorial" data-category="个性化" data-cmd="/vim">
+                    <div class="cmd-header" onclick="toggleCmd(this)">
+                        <span class="cmd-name">/vim</span>
+                        <span class="cmd-oneliner">切换 Vim/普通编辑模式</span>
+                        <span class="cmd-importance">⭐</span>
+                        <span class="cmd-toggle">▼</span>
+                    </div>
+                    <div class="cmd-body">
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📌 这是什么？</div>
+                            <div class="cmd-section-content">
+                                <p>在 Vim 编辑模式和普通编辑模式之间切换。</p>
+                                <p>Vim 是一种经典的文本编辑器，有独特的键盘操作方式，程序员圈子里很流行。</p>
+                            </div>
+                        </div>
+                        <div class="cmd-section">
+                            <div class="cmd-section-title">📝 用法</div>
+                            <div class="code-block">/vim</div>
+                        </div>
+                        <div class="warning-box">
+                            <div class="warning-box-title">⚠️ 小白提示</div>
+                            <p>如果您不熟悉 Vim，不建议使用这个功能！保持默认的普通模式就好。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shortcuts -->
+        <section id="shortcuts" class="section">
+            <div class="section-header">
+                <span class="section-icon">⌨️</span>
+                <h2 class="section-title">常用快捷键</h2>
+            </div>
+            <div class="shortcuts-grid">
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Shift</span>
+                        <span class="key">Tab</span>
+                    </div>
+                    <span class="shortcut-desc">切换权限模式</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Shift</span>
+                        <span class="key">Tab</span>
+                        <span class="key">×2</span>
+                    </div>
+                    <span class="shortcut-desc">进入计划模式</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Shift</span>
+                        <span class="key">Enter</span>
+                    </div>
+                    <span class="shortcut-desc">换行（不发送）</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Enter</span>
+                    </div>
+                    <span class="shortcut-desc">发送消息</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Ctrl</span>
+                        <span class="key">C</span>
+                    </div>
+                    <span class="shortcut-desc">中断当前操作</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Ctrl</span>
+                        <span class="key">O</span>
+                    </div>
+                    <span class="shortcut-desc">切换详细模式</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Ctrl</span>
+                        <span class="key">R</span>
+                    </div>
+                    <span class="shortcut-desc">查看 transcript</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Ctrl</span>
+                        <span class="key">G</span>
+                    </div>
+                    <span class="shortcut-desc">编辑计划（Plan Mode）</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">Esc</span>
+                    </div>
+                    <span class="shortcut-desc">停止 Claude 响应</span>
+                </div>
+                <div class="shortcut-item">
+                    <div class="shortcut-keys">
+                        <span class="key">@</span>
+                    </div>
+                    <span class="shortcut-desc">快速引用文件/目录</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLI Args -->
+        <section id="cli-args" class="section">
+            <div class="section-header">
+                <span class="section-icon">💻</span>
+                <h2 class="section-title">命令行参数</h2>
+            </div>
+
+            <div class="cli-item danger">
+                <div class="cli-header">
+                    <span class="cli-command">--dangerously-skip-permissions</span>
+                    <span class="danger-badge">⚠️ 危险</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">
+                        跳过所有权限确认，让 Claude 完全自主运行（YOLO 模式）。<br>
+                        <strong>仅在安全环境（如 Docker 容器）中使用！</strong>使用前请确保有 Git 备份。
+                    </div>
+                    <div class="cli-example">claude --dangerously-skip-permissions "修复所有 lint 错误"</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">--resume / --continue</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">启动时自动恢复最近的对话</div>
+                    <div class="cli-example">claude --resume</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">-p</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">以计划模式运行查询（headless，适合脚本调用）</div>
+                    <div class="cli-example">claude -p "分析这个项目的架构"</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">--cwd &lt;目录&gt;</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">指定工作目录，不需要先 cd 进去</div>
+                    <div class="cli-example">claude --cwd D:\MES_Project "查看项目结构"</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">--max-budget-usd &lt;金额&gt;</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">设置本次会话的预算上限</div>
+                    <div class="cli-example">claude --max-budget-usd 5.00 "完成任务"</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">--debug</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">启用调试模式，显示详细日志，方便排查问题</div>
+                    <div class="cli-example">claude --debug</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">--permission-mode &lt;模式&gt;</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">设置权限模式（default / acceptEdits / plan / bypassPermissions）</div>
+                    <div class="cli-example">claude --permission-mode plan</div>
+                </div>
+            </div>
+
+            <div class="cli-item">
+                <div class="cli-header">
+                    <span class="cli-command">--output-format stream-json</span>
+                </div>
+                <div class="cli-body">
+                    <div class="cli-desc">以 JSON 流格式输出，适合 CI/CD 集成和脚本处理</div>
+                    <div class="cli-example">claude -p --output-format stream-json "生成报告"</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>📘 Claude Code 命令完整教程 v2.1.2</p>
+        <p>生成日期：2026年2月6日 | 基于 Claude Code 官方文档整理</p>
+        <p style="margin-top: 0.5rem;">点击命令卡片可复制命令 | 支持深色/浅色主题切换 | 支持搜索和分类筛选</p>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">已复制到剪贴板</div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeUI(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        });
+
+        function updateThemeUI(theme) {
+            if (theme === 'dark') {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = '深色';
+            } else {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = '浅色';
+            }
+        }
+
+        // Toggle Command Details
+        function toggleCmd(header) {
+            const card = header.closest('.cmd-tutorial');
+            card.classList.toggle('expanded');
+        }
+
+        // Category Filter
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cmdTutorials = document.querySelectorAll('.cmd-tutorial');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const category = btn.dataset.category;
+                
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                cmdTutorials.forEach(card => {
+                    if (category === 'all' || card.dataset.category === category) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const searchResultsContent = document.getElementById('searchResultsContent');
+        const searchCount = document.getElementById('searchCount');
+        const sections = document.querySelectorAll('.section:not(#searchResults)');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            
+            if (query === '') {
+                searchResults.classList.add('hidden');
+                sections.forEach(s => s.classList.remove('hidden'));
+                return;
+            }
+
+            const results = [];
+            cmdTutorials.forEach(card => {
+                const cmd = card.dataset.cmd;
+                const text = card.textContent.toLowerCase();
+                if (cmd.includes(query) || text.includes(query)) {
+                    results.push(card.cloneNode(true));
+                }
+            });
+
+            sections.forEach(s => s.classList.add('hidden'));
+            searchResults.classList.remove('hidden');
+
+            if (results.length === 0) {
+                searchCount.textContent = '';
+                searchResultsContent.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <p>没有找到匹配 "${query}" 的命令</p>
+                    </div>
+                `;
+            } else {
+                searchCount.textContent = `找到 ${results.length} 个结果`;
+                searchResultsContent.innerHTML = '';
+                results.forEach(card => {
+                    card.classList.add('expanded');
+                    card.querySelector('.cmd-header').onclick = function() { toggleCmd(this); };
+                    searchResultsContent.appendChild(card);
+                });
+            }
+        });
+
+        // Copy Command
+        document.addEventListener('click', (e) => {
+            const cmdName = e.target.closest('.cmd-name');
+            const top10Cmd = e.target.closest('.top10-command');
+            
+            if (cmdName) {
+                copyToClipboard(cmdName.textContent);
+            } else if (top10Cmd) {
+                copyToClipboard(top10Cmd.textContent);
+            }
+        });
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`已复制: ${text}`);
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Navigation Active State
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                if (window.pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Clear search on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchInput.value) {
+                searchInput.value = '';
+                searchResults.classList.add('hidden');
+                sections.forEach(s => s.classList.remove('hidden'));
+                searchInput.blur();
+            }
+        });
+    </script>
+</body>
+</html>
